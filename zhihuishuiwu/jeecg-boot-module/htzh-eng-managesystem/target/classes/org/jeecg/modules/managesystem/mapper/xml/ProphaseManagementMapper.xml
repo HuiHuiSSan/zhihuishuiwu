@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.managesystem.mapper.ProphaseManagementMapper">
+<select id="queryJoin" resultType="org.jeecg.modules.managesystem.entity.ProphaseManagement">
+    SELECT pm.*,enl.planned_project_name,v1.item_text AS dict_stage_text FROM prophase_management pm left join eng_project_ledger enl on pm.project_code = enl.planned_project_num
+    left join (select sdi.item_value,sdi.item_text from sys_dict sd left join sys_dict_item sdi on sd.id = sdi.dict_id where sd.dict_name = '前期节点') v1 on
+    pm.early_stage_nodes = v1.item_value
+    WHERE 1=1
+    <if test="projectCode != null and projectCode != '' ">
+       AND project_code = #{projectCode}
+    </if>
+
+</select>
+</mapper>

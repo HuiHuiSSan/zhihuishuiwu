@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.managesystem.mapper.QualityAcceptanceMapper">
+    <select id="queryJoin" resultType="org.jeecg.modules.managesystem.entity.QualityAcceptance">
+        SELECT
+            pm.*,
+            epl.planned_project_name AS projectName,
+            xm.xzqh_code,
+            v1.item_text AS dictAcceptanceText
+        FROM quality_acceptance pm
+                 LEFT JOIN eng_project_ledger epl
+                           ON pm.project_code = epl.planned_project_num
+                 LEFT JOIN xzqh_manage xm
+                           ON epl.org_id = xm.xzqh_code
+                 LEFT JOIN (
+            SELECT sdi.item_value, sdi.item_text
+            FROM sys_dict sd
+                     LEFT JOIN sys_dict_item sdi ON sd.id = sdi.dict_id
+            WHERE sd.dict_code = 'acceptance_type_code'
+        ) AS v1 ON pm.acceptance_type = v1.item_value
+            ${ew.customSqlSegment}
+    </select>
+</mapper>

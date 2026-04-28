@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.managesystem.mapper.QualityAccidentMapper">
+    <select id="queryJoin" resultType="org.jeecg.modules.managesystem.entity.QualityAccident">
+        SELECT pm.*,epl.planned_project_name FROM quality_accident pm left join eng_project_ledger epl
+        on pm.project_id = epl.planned_project_num
+        ${ew.customSqlSegment}  <!-- 这会将 QueryWrapper 的条件自动注入 -->
+    </select>
+</mapper>

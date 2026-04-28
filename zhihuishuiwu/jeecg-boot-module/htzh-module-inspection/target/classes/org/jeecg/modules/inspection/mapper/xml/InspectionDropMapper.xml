@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.inspection.mapper.InspectionDropMapper">
+
+    <resultMap id="inspectionDropMap" type="org.jeecg.modules.inspection.entity.InspectionDrop">
+        <id property="id" column="id"/>
+        <result property="objectId" column="object_id"/>
+        <result property="objectName" column="object_name"/>
+        <result property="dropCode" column="drop_code"/>
+        <result property="dropName" column="drop_name"/>
+        <result property="eqId" column="eq_id"/>
+        <result property="eqName" column="eq_name"/>
+        <result property="objectType" column="object_type"/>
+        <result property="longitude" column="longitude"/>
+        <result property="latitude" column="latitude"/>
+        <result property="isEnable" column="is_enable"/>
+        <result property="createId" column="create_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateId" column="update_id"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="remark" column="remark"/>
+        <result property="createDeptId" column="create_dept_id"/>
+    </resultMap>
+
+    <!--	根据id查询详情-->
+    <select id="getDataById"  parameterType="String"  resultMap="inspectionDropMap">
+        SELECT * FROM inspection_drop WHERE id = #{id}
+    </select>
+</mapper>

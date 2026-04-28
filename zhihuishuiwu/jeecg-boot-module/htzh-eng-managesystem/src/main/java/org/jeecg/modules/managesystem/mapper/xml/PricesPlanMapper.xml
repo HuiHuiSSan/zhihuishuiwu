@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.managesystem.mapper.PricesPlanMapper">
+    <select id="queryPricesPlanPageList" resultType="org.jeecg.modules.managesystem.entity.PricesPlan">
+
+        SELECT
+        DATE_TRUNC('year', pp.years) AS year,
+        epl.planned_project_name,epl.planned_project_num,
+        COALESCE(SUM(CASE WHEN pp.months = '一月' THEN pp.prices END), 0) AS jan_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '二月' THEN pp.prices END), 0) AS feb_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '三月' THEN pp.prices END), 0) AS mar_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '四月' THEN pp.prices END), 0) AS apr_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '五月' THEN pp.prices END), 0) AS may_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '六月' THEN pp.prices END), 0) AS jun_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '七月' THEN pp.prices END), 0) AS jul_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '八月' THEN pp.prices END), 0) AS aug_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '九月' THEN pp.prices END), 0) AS sep_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '十月' THEN pp.prices END), 0) AS oct_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '十一月' THEN pp.prices END), 0) AS nov_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '十二月' THEN pp.prices END), 0) AS dec_budget,
+        -- 只计算1-12月的总和
+        COALESCE(SUM(CASE WHEN pp.months IN ('一月', '二月', '三月', '四月', '五月', '六月',
+        '七月', '八月', '九月', '十月', '十一月', '十二月')
+        THEN pp.prices END), 0) AS total_budget
+        FROM prices_plan pp
+        LEFT JOIN budget_plan bp ON pp.budget_plan_id = bp.id
+        LEFT JOIN eng_project_ledger epl ON bp.project_code = epl.planned_project_num
+        WHERE EXTRACT(YEAR FROM pp.years) = EXTRACT(YEAR FROM CURRENT_DATE)
+        <!-- 使用更简洁的条件判断 -->
+        <if test="projectCode != null and projectCode != '' ">
+
+            AND bp.project_code = #{projectCode}
+        </if>
+        GROUP BY DATE_TRUNC('year', pp.years), epl.planned_project_name,epl.planned_project_num
+    </select>
+    <select id="queryQuarterPlanPageList" resultType="org.jeecg.modules.managesystem.entity.PricesPlan">
+        SELECT
+        epl.planned_project_name,
+        DATE_TRUNC('year', pp.years) AS year,
+        COALESCE(SUM(CASE WHEN EXTRACT(QUARTER FROM pp.years) = 1 THEN pp.prices END), 0) AS q1_total_prices,
+        COALESCE(SUM(CASE WHEN EXTRACT(QUARTER FROM pp.years) = 2 THEN pp.prices END), 0) AS q2_total_prices,
+        COALESCE(SUM(CASE WHEN EXTRACT(QUARTER FROM pp.years) = 3 THEN pp.prices END), 0) AS q3_total_prices,
+        COALESCE(SUM(CASE WHEN EXTRACT(QUARTER FROM pp.years) = 4 THEN pp.prices END), 0) AS q4_total_prices,
+        SUM(pp.prices) AS total_prices
+        FROM
+        prices_plan pp
+        JOIN budget_plan bp ON pp.budget_plan_id = bp.id
+        JOIN eng_project_ledger epl ON bp.project_code = epl.planned_project_num
+        WHERE
+        EXTRACT(YEAR FROM pp.years) = EXTRACT(YEAR FROM CURRENT_DATE)
+        <if test="projectCode != null and projectCode != ''">
+            AND bp.project_code = #{projectCode}
+        </if>
+        GROUP BY
+        epl.planned_project_name,
+        DATE_TRUNC('year', pp.years)
+        ORDER BY
+        year,
+        epl.planned_project_name;
+
+    </select>
+</mapper>

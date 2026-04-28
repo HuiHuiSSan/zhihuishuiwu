@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.inspection.mapper.InspectionRouteSubtableMapper">
+
+    <select id="getDataList" resultType="org.jeecg.modules.inspection.entity.InspectionRouteSubtable">
+        select * from inspection_route_subtable
+        <where>
+            <if test="dropCode != null  and dropCode != ''"> and drop_code like concat('%', #{dropCode}, '%')</if>
+            <if test="dropName != null  and dropName != ''"> and drop_name like concat('%', #{dropName}, '%')</if>
+            <if test="dropId != null  and dropId != ''"> and drop_id = #{dropId}</if>
+            <if test="routeId != null  and routeId != ''"> and route_id = #{routeId}</if>
+        </where>
+    </select>
+
+    <delete id="deleteByRouteId" parameterType="String">
+        delete from inspection_route_subtable where route_id = #{routeId}
+    </delete>
+</mapper>

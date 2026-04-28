@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.managesystem.mapper.BudgetPlanMapper">
+<!--    <select id="queryJoin" resultType="org.jeecg.modules.managesystem.entity.BudgetPlan">-->
+<!--        SELECT bp.*,epl.planned_project_name,pp.years,pp.months,pp.prices,ae.prices_plan_total-->
+<!--        <if test="ew != null and ew.entity != null and ew.entity.id != null">-->
+<!--            ,(select SUM(actul_spend) AS actul_spend_total from actual_spend where actual_expenditure_id = #{ew.entity.id}) AS actul_spend_total-->
+<!--        </if>-->
+<!--        FROM budget_plan bp left join eng_project_ledger epl on bp.project_code = epl.planned_project_num-->
+<!--        left join prices_plan pp on bp.id = pp.budget_plan_id-->
+<!--        left join actual_expenditure ae on bp.id = ae.prices_plan-->
+<!--    ${ew.customSqlSegment}-->
+<!--    </select>-->
+    <select id="queryJoin" resultType="org.jeecg.modules.managesystem.entity.BudgetPlan">
+        SELECT
+        bp.*,
+        epl.planned_project_name,
+        pp.years,
+        pp.months,
+        pp.prices,
+        ae.prices_plan_total
+        <if test="ew != null and ew.entity != null and ew.entity.id != null">
+            ,(select SUM(actul_spend) AS actul_spend_total from actual_spend where actual_expenditure_id = #{ew.entity.id}) AS actul_spend_total
+        </if>
+        FROM budget_plan bp
+        LEFT JOIN eng_project_ledger epl ON bp.project_code = epl.planned_project_num
+        LEFT JOIN (
+        -- 对prices_plan使用ROW_NUMBER()，每个budget_plan_id只取一条记录
+        SELECT
+        years,
+        months,
+        prices,
+        budget_plan_id,
+        ROW_NUMBER() OVER (PARTITION BY budget_plan_id ORDER BY id DESC) as rn
+        FROM prices_plan
+        ) pp ON bp.id = pp.budget_plan_id AND pp.rn = 1
+        LEFT JOIN (
+        -- 对actual_expenditure也使用ROW_NUMBER()，每个prices_plan只取一条记录
+        SELECT
+        prices_plan_total,
+        prices_plan,
+        ROW_NUMBER() OVER (PARTITION BY prices_plan ORDER BY id DESC) as rn
+        FROM actual_expenditure
+        ) ae ON bp.id = ae.prices_plan AND ae.rn = 1
+        ${ew.customSqlSegment}
+    </select>
+    <!-- 年度预算计划和年度支付计划统计-->
+    <select id="queryPlanPrices" resultType="org.jeecg.modules.managesystem.entity.BudgetPlan">
+        WITH budget_data AS (
+            SELECT
+                years,
+                prices,
+                NULL::numeric AS actul_spend,
+                    project_code
+            FROM prices_plan pp
+                     LEFT JOIN budget_plan bp ON pp.budget_plan_id = bp.id
+            WHERE EXTRACT(YEAR FROM years) = EXTRACT(YEAR FROM CURRENT_DATE)
+        ),
+             actual_data AS (
+                 SELECT
+                     years,
+                     NULL::numeric AS prices,
+                         actul_spend,
+                     project_code
+                 FROM actual_spend ass
+                          LEFT JOIN budget_plan bp ON ass.actual_expenditure_id = bp.id
+                 WHERE EXTRACT(YEAR FROM years) = EXTRACT(YEAR FROM CURRENT_DATE)
+             ),
+             combined_data AS (
+                 SELECT * FROM budget_data
+                 UNION ALL
+                 SELECT * FROM actual_data
+             )
+        SELECT
+            EXTRACT(YEAR FROM cd.years) AS year,
+    epl.planned_project_name,
+    SUM(cd.prices) AS total_prices,
+    SUM(cd.actul_spend) AS total_actul_spend
+        FROM combined_data cd
+            LEFT JOIN eng_project_ledger epl ON cd.project_code = epl.planned_project_num
+        WHERE 1=1
+        <if test="plan != null and plan.projectCode != null ">
+           AND cd.project_code = #{plan.projectCode}
+        </if>
+        GROUP BY EXTRACT(YEAR FROM cd.years), epl.planned_project_name
+        ORDER BY year, epl.planned_project_name;
+    </select>
+    <!--统计各项目每月预算计划分页列表-->
+    <select id="queryPricesPlanPageList" resultType="org.jeecg.modules.managesystem.entity.PricesPlan">
+        SELECT
+        EXTRACT(YEAR FROM pp.years) AS year,
+        epl.planned_project_name,
+        epl.planned_project_num,
+        COALESCE(SUM(CASE WHEN pp.months = '一月' THEN pp.prices END), 0) AS jan_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '二月' THEN pp.prices END), 0) AS feb_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '三月' THEN pp.prices END), 0) AS mar_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '四月' THEN pp.prices END), 0) AS apr_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '五月' THEN pp.prices END), 0) AS may_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '六月' THEN pp.prices END), 0) AS jun_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '七月' THEN pp.prices END), 0) AS jul_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '八月' THEN pp.prices END), 0) AS aug_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '九月' THEN pp.prices END), 0) AS sep_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '十月' THEN pp.prices END), 0) AS oct_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '十一月' THEN pp.prices END), 0) AS nov_budget,
+        COALESCE(SUM(CASE WHEN pp.months = '十二月' THEN pp.prices END), 0) AS dec_budget,
+        COALESCE(SUM(pp.prices), 0) AS total_budget,
+        bp.project_code
+        FROM prices_plan pp
+        LEFT JOIN budget_plan bp ON pp.budget_plan_id = bp.id
+        LEFT JOIN eng_project_ledger epl ON bp.project_code = epl.planned_project_num
+        WHERE EXTRACT(YEAR FROM pp.years) = EXTRACT(YEAR FROM CURRENT_DATE)
+        <choose>
+            <when test="ew != null and ew.entity != null and ew.entity.projectCode != null and ew.entity.projectCode != ''">
+                AND bp.project_code = #{ew.entity.projectCode}
+            </when>
+            <when test="projectCode != null and projectCode != ''">
+                AND bp.project_code = #{projectCode}
+            </when>
+        </choose>
+        GROUP BY
+        DATE_TRUNC('year', pp.years),
+        epl.planned_project_name,
+        epl.planned_project_num,
+        bp.project_code
+        ORDER BY
+        EXTRACT(YEAR FROM pp.years),
+        epl.planned_project_name
+    </select>
+    <!--统计各项目每月支付计划分页列表-->
+    <select id="queryPricesPaymentPageList" resultType="org.jeecg.modules.managesystem.entity.BudgetPlan">
+        WITH monthly_data AS (
+        SELECT
+        EXTRACT(YEAR FROM years) AS year,
+        CASE months
+        WHEN '一月' THEN 1
+        WHEN '二月' THEN 2
+        WHEN '三月' THEN 3
+        WHEN '四月' THEN 4
+        WHEN '五月' THEN 5
+        WHEN '六月' THEN 6
+        WHEN '七月' THEN 7
+        WHEN '八月' THEN 8
+        WHEN '九月' THEN 9
+        WHEN '十月' THEN 10
+        WHEN '十一月' THEN 11
+        WHEN '十二月' THEN 12
+        END AS month_num,
+        SUM(actul_spend) AS total_actul_spend,
+        epl.planned_project_name
+        FROM actual_spend pp
+        LEFT JOIN budget_plan bp ON pp.actual_expenditure_id = bp.id
+        LEFT JOIN eng_project_ledger epl ON bp.project_code = epl.planned_project_num
+        WHERE EXTRACT(YEAR FROM years) = EXTRACT(YEAR FROM CURRENT_DATE)
+        <if test="ew != null and ew.entity != null and ew.entity.projectCode != null" >
+            AND bp.project_code = #{ew.entity.projectCode}
+        </if>
+        <if test="ew != null and ew.entity != null and ew.sqlSegment != '' ">
+            AND ${ew.sqlSegment}
+        </if>
+        GROUP BY
+        EXTRACT(YEAR FROM years),
+        CASE months
+        WHEN '一月' THEN 1
+        WHEN '二月' THEN 2
+        WHEN '三月' THEN 3
+        WHEN '四月' THEN 4
+        WHEN '五月' THEN 5
+        WHEN '六月' THEN 6
+        WHEN '七月' THEN 7
+        WHEN '八月' THEN 8
+        WHEN '九月' THEN 9
+        WHEN '十月' THEN 10
+        WHEN '十一月' THEN 11
+        WHEN '十二月' THEN 12
+        END,
+        epl.planned_project_name
+        )
+        SELECT
+        year,
+        planned_project_name,
+        COALESCE(SUM(CASE WHEN month_num = 1 THEN total_actul_spend END), 0) AS jan_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 2 THEN total_actul_spend END), 0) AS feb_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 3 THEN total_actul_spend END), 0) AS mar_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 4 THEN total_actul_spend END), 0) AS apr_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 5 THEN total_actul_spend END), 0) AS may_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 6 THEN total_actul_spend END), 0) AS jun_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 7 THEN total_actul_spend END), 0) AS jul_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 8 THEN total_actul_spend END), 0) AS aug_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 9 THEN total_actul_spend END), 0) AS sep_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 10 THEN total_actul_spend END), 0) AS oct_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 11 THEN total_actul_spend END), 0) AS nov_total_actul_spend,
+        COALESCE(SUM(CASE WHEN month_num = 12 THEN total_actul_spend END), 0) AS dec_total_actul_spend,
+        COALESCE(SUM(total_actul_spend), 0) AS total_actul_spend
+        FROM monthly_data
+        GROUP BY year, planned_project_name
+        ORDER BY year, planned_project_name
+    </select>
+    <!--查询季度预算计划列表-->
+    <select id="queryQuarterPlanPageList" resultType="org.jeecg.modules.managesystem.entity.BudgetPlan">
+        WITH quarterly_data AS (
+        SELECT
+        EXTRACT(YEAR FROM pp.years) AS year,
+        CASE
+        WHEN pp.quarter = '第一季度' OR pp.quarter = '1' THEN 1
+        WHEN pp.quarter = '第二季度' OR pp.quarter = '2' THEN 2
+        WHEN pp.quarter = '第三季度' OR pp.quarter = '3' THEN 3
+        WHEN pp.quarter = '第四季度' OR pp.quarter = '4' THEN 4
+        ELSE EXTRACT(QUARTER FROM pp.years)
+        END AS quarter,
+        SUM(pp.prices) AS total_prices,
+        epl.planned_project_name
+        FROM prices_plan pp
+        JOIN budget_plan bp ON pp.budget_plan_id = bp.id
+        JOIN eng_project_ledger epl ON bp.project_code = epl.planned_project_num
+        WHERE 1=1
+        AND EXTRACT(YEAR FROM pp.years) = EXTRACT(YEAR FROM CURRENT_DATE)
+        <if test="ew != null and ew.entity != null and ew.entity.projectCode != null" >
+            AND bp.project_code = #{ew.entity.projectCode}
+        </if>
+        <if test="ew != null and ew.sqlSegment != null and ew.sqlSegment != ''">
+            AND ${@com.baomidou.mybatisplus.core.toolkit.StringUtils@unescapeXml(ew.sqlSegment)}
+        </if>
+        GROUP BY
+        EXTRACT(YEAR FROM pp.years),
+        CASE
+        WHEN pp.quarter = '第一季度' OR pp.quarter = '1' THEN 1
+        WHEN pp.quarter = '第二季度' OR pp.quarter = '2' THEN 2
+        WHEN pp.quarter = '第三季度' OR pp.quarter = '3' THEN 3
+        WHEN pp.quarter = '第四季度' OR pp.quarter = '4' THEN 4
+        ELSE EXTRACT(QUARTER FROM pp.years)
+        END,
+        epl.planned_project_name
+        )
+        SELECT
+        planned_project_name,
+        year,
+        COALESCE(SUM(CASE WHEN quarter = 1 THEN total_prices END), 0) AS q1_total_prices,
+        COALESCE(SUM(CASE WHEN quarter = 2 THEN total_prices END), 0) AS q2_total_prices,
+        COALESCE(SUM(CASE WHEN quarter = 3 THEN total_prices END), 0) AS q3_total_prices,
+        COALESCE(SUM(CASE WHEN quarter = 4 THEN total_prices END), 0) AS q4_total_prices,
+        COALESCE(SUM(total_prices), 0) AS total_prices
+        FROM quarterly_data
+        GROUP BY planned_project_name, year
+        ORDER BY year, planned_project_name
+
+    </select>
+    <!--查询季度支付计划列表-->
+    <select id="queryQuarterPaymentPageList" resultType="org.jeecg.modules.managesystem.entity.BudgetPlan">
+        WITH quarterly_data AS (
+        SELECT
+        EXTRACT(YEAR FROM ac.years) AS year,
+        CASE
+        WHEN ac.quarter = '第一季度' OR ac.quarter = '1' THEN 1
+        WHEN ac.quarter = '第二季度' OR ac.quarter = '2' THEN 2
+        WHEN ac.quarter = '第三季度' OR ac.quarter = '3' THEN 3
+        WHEN ac.quarter = '第四季度' OR ac.quarter = '4' THEN 4
+        ELSE EXTRACT(QUARTER FROM ac.years)
+        END AS quarter,
+        SUM(ac.actul_spend) AS total_actul_spend,
+        epl.planned_project_name
+        FROM actual_spend ac
+        JOIN budget_plan bp ON ac.actual_expenditure_id = bp.id
+        JOIN eng_project_ledger epl ON bp.project_code = epl.planned_project_num
+        WHERE EXTRACT(YEAR FROM ac.years) = EXTRACT(YEAR FROM CURRENT_DATE)
+        <if test="ew != null and ew.entity != null and ew.entity.projectCode != null" >
+            AND bp.project_code = #{ew.entity.projectCode}
+        </if>
+        <if test="ew != null and ew.entity != null and ew.sqlSegment != '' ">
+            AND ${ew.sqlSegment}
+        </if>
+        GROUP BY
+        EXTRACT(YEAR FROM ac.years),
+        CASE
+        WHEN ac.quarter = '第一季度' OR ac.quarter = '1' THEN 1
+        WHEN ac.quarter = '第二季度' OR ac.quarter = '2' THEN 2
+        WHEN ac.quarter = '第三季度' OR ac.quarter = '3' THEN 3
+        WHEN ac.quarter = '第四季度' OR ac.quarter = '4' THEN 4
+        ELSE EXTRACT(QUARTER FROM ac.years)
+        END,
+        epl.planned_project_name
+        )
+        SELECT
+        planned_project_name,
+        year,
+        COALESCE(SUM(CASE WHEN quarter = 1 THEN total_actul_spend END), 0) AS q1_actul_spend,
+        COALESCE(SUM(CASE WHEN quarter = 2 THEN total_actul_spend END), 0) AS q2_actul_spend,
+        COALESCE(SUM(CASE WHEN quarter = 3 THEN total_actul_spend END), 0) AS q3_actul_spend,
+        COALESCE(SUM(CASE WHEN quarter = 4 THEN total_actul_spend END), 0) AS q4_actul_spend,
+        COALESCE(SUM(total_actul_spend), 0) AS total_actul_spend
+        FROM quarterly_data
+        GROUP BY planned_project_name, year
+        ORDER BY year, planned_project_name
+
+    </select>
+</mapper>

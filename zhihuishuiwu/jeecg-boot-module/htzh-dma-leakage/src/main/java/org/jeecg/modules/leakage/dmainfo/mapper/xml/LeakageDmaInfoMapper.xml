@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.leakage.dmainfo.mapper.LeakageDmaInfoMapper">
+
+    <select id="listGrade" resultMap="LeakageDmaInfoResult">
+        SELECT 
+            d.*,
+            p.partition_name as parentDmaName
+        FROM leakage_dma_info d
+        LEFT JOIN leakage_dma_info p ON d.parent_dma_id = p.id
+        ORDER BY d.partition_code
+    </select>
+
+    <select id="selectList" resultMap="LeakageDmaInfoResult">
+        SELECT
+        d.*,
+        p.partition_name as parentDmaName
+        FROM leakage_dma_info d
+        LEFT JOIN leakage_dma_info p ON d.parent_dma_id = p.id
+        <if test="ew != null">
+            ${ew.customSqlSegment}
+        </if>
+        ORDER BY d.partition_level asc
+    </select>
+
+    <!-- 完整的resultMap定义 -->
+    <resultMap id="LeakageDmaInfoResult" type="org.jeecg.modules.leakage.dmainfo.entity.LeakageDmaInfo">
+        <!-- 主键 -->
+        <id column="id" property="id"/>
+
+        <!-- 基本字段 -->
+        <result column="partition_code" property="partitionCode"/>
+        <result column="partition_name" property="partitionName"/>
+        <result column="administrative_division" property="administrativeDivision"/>
+        <result column="organization" property="organization"/>
+        <result column="partition_type" property="partitionType"/>
+        <result column="partition_level" property="partitionLevel"/>
+        <result column="area_acreage" property="areaAcreage"/>
+        <result column="pipeline_length_km" property="pipelineLengthKm"/>
+        <result column="is_virtual" property="isVirtual"/>
+        <result column="status" property="status"/>
+
+        <!-- JSON字段特殊处理 -->
+        <result column="map_coor" property="mapCoor"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"
+                jdbcType="VARCHAR"/>
+
+        <result column="charge_person" property="chargePerson"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="parent_dma_id" property="parentDmaId"/>
+
+        <!-- 关联查询字段 -->
+        <result column="parentDmaName" property="parentDmaName"/>
+    </resultMap>
+    <select id="selectInfo" resultType="org.jeecg.modules.leakage.dmainfo.entity.LeakageDmaInfo">
+        select * from leakage_dma_info where parent_dma_id =#{dmaInfoId}
+    </select>
+
+    <!-- 按分区等级统计DMA分区数量 -->
+    <select id="getDmaZoneLevelStatistics" resultType="java.util.Map">
+        SELECT 
+            ldi.partition_level as partitionLevel,
+            CONCAT(ldi.partition_level, '级分区') as partitionLevelName,
+            COUNT(*) as count,
+            '个' as unit
+        FROM leakage_dma_info ldi
+        WHERE ldi.partition_level IS NOT NULL
+        AND ldi.status = '1'  -- 只统计启用状态的分区
+        GROUP BY ldi.partition_level
+        ORDER BY ldi.partition_level ASC
+    </select>
+</mapper>

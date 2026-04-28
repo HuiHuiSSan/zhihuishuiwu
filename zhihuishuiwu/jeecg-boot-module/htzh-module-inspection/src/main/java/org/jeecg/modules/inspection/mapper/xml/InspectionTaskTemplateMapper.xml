@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.inspection.mapper.InspectionTaskTemplateMapper">
+
+
+    <update id="updateByTask" parameterType="org.jeecg.modules.inspection.entity.InspectionTaskTemplate">
+        UPDATE inspection_task_template
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="objectId != null">object_id = #{objectId},</if>
+            <if test="objectName != null">object_name = #{objectName},</if>
+            <if test="inspectionType != null">inspection_type = #{inspectionType},</if>
+            <if test="dropId != null">drop_id = #{dropId},</if>
+            <if test="dropCode != null">drop_code = #{dropCode},</if>
+            <if test="dropName != null">drop_name = #{dropName},</if>
+            <if test="routeId != null">route_id = #{routeId},</if>
+            <if test="routeCode != null">route_code = #{routeCode},</if>
+            <if test="routeName != null">route_name = #{routeName},</if>
+            <if test="taskType != null">task_type = #{taskType},</if>
+            <if test="inspectionCycle != null or et.taskType == '2'">inspection_cycle = #{inspectionCycle},</if>
+            <if test="cycleUnit != null or et.taskType == '2'">cycle_unit = #{cycleUnit},</if>
+            <if test="taskName != null">task_name = #{taskName},</if>
+            <if test="expectedInspectionDuration != null">expected_inspection_duration = #{expectedInspectionDuration},</if>
+            <if test="beginTime != null">begin_time = #{beginTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="userPhone != null">user_phone = #{userPhone},</if>
+            <if test="deptName != null">dept_name = #{deptName},</if>
+            <if test="taskState != null">task_state = #{taskState},</if>
+            <if test="isEnable != null">is_enable = #{isEnable},</if>
+            <if test="createId != null">create_id = #{createId},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createDeptId != null">create_dept_id = #{createDeptId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateId != null">update_id = #{updateId},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        WHERE id = #{id}
+    </update>
+</mapper>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.managesystem.mapper.ProjectInitiationMapper">
+    <select id="queryJoin" resultType="org.jeecg.modules.managesystem.entity.ProjectInitiation">
+        SELECT
+        epl.*
+        FROM eng_project_ledger epl
+        LEFT JOIN xzqh_manage xm ON epl.org_id = xm.xzqh_code
+        ${ew.customSqlSegment}  <!-- 这会将 QueryWrapper 的条件自动注入 -->
+    </select>
+</mapper>

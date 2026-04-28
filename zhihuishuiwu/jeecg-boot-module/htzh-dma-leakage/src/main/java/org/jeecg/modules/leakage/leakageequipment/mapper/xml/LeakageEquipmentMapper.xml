@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.leakage.leakageequipment.mapper.LeakageEquipmentMapper">
+
+    <select id="listExist" resultType="com.alibaba.fastjson2.JSONObject">
+        SELECT
+        b.id ,
+        b.name
+        FROM
+        "leakage_dma_project" a
+        INNER JOIN "project_device" b ON a.project_device_id = b.id
+        where a.dma_info_id =#{dmaId}
+    </select>
+    <select id="listDMADevice" resultType="com.alibaba.fastjson2.JSONObject">
+        SELECT
+        a.id,
+        a.device_name as deviceName,
+        a.device_address as deviceAddress,
+        c.name as projectName,
+        a.steel_seal_number as steelSealNumber,
+        (select d.type_name from  manage_device_type d where d.id =a.device_type_id) as deviceType,
+        a.remark
+        FROM
+        "manage_device" a
+        inner join "leakage_dma_project" b  on b.project_device_id = a.project_id
+        inner join "project_device" c on b.project_device_id = c.id
+        where b.dma_info_id =#{dmaInfoId}
+    </select>
+    <select id="listNextDMADevice" resultType="com.alibaba.fastjson2.JSONObject">
+        SELECT
+        a.id,
+        a.device_name as deviceName,
+        a.device_address as deviceAddress,
+        c.name as projectName,
+        a.steel_seal_number as steelSealNumber,
+        (select d.type_name from  manage_device_type d where d.id =a.device_type_id) as deviceType,
+        a.remark
+        FROM
+        "manage_device" a
+        inner join "leakage_dma_project" b  on b.project_device_id = a.project_id
+        inner join "project_device" c on b.project_device_id = c.id
+        where b.dma_info_id in
+        (
+        <foreach item="damInfoId" collection="collect" separator=",">
+            #{damInfoId}
+        </foreach>
+        )
+    </select>
+</mapper>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.leakage.dmapoints.mapper.LeakageDmaPointsMapper">
+
+    <!-- 分页查询漏点列表，包含漏点记录统计信息 -->
+    <select id="selectPageWithRecordStats" resultType="org.jeecg.modules.leakage.dmapoints.entity.LeakageDmaPoints">
+
+          SELECT
+        p.id,
+        p.leak_point_code as leakPointCode,
+        p.leak_point_name as leakPointName,
+        p.leak_type as leakType,
+        p.gis_pipeline_code as gisPipelineCode,
+        p.dma_info_id as dmaInfoId,
+        p.longitude,
+        p.latitude,
+        p.remarks,
+        COALESCE(record_stats.occurrence_count, 0) as occurrenceCount,
+        COALESCE(record_stats.total_leak_volume, 0) as totalLeakVolume,
+        record_stats.latest_leak_time as latestLeakTime,
+        record_stats.latest_leak_risk as leakRiskLevel
+        FROM leakage_dma_points p
+        LEFT JOIN (
+        SELECT
+        r.dma_point_id,
+        COUNT(*) as occurrence_count,
+        SUM(CAST(r.leak_volume AS DECIMAL(10,2))) as total_leak_volume,
+        MAX(r.leak_time) as latest_leak_time,
+        (SELECT r2.laek_risk
+        FROM leakage_point_record r2
+        WHERE r2.dma_point_id = r.dma_point_id
+        ORDER BY r2.leak_time DESC
+        LIMIT 1) as latest_leak_risk
+        FROM leakage_point_record r
+        GROUP BY r.dma_point_id
+        ) record_stats ON p.id = record_stats.dma_point_id
+        ${ew.customSqlSegment}
+    </select>
+    <select id="selectPointById" resultType="org.jeecg.modules.leakage.dmapoints.entity.LeakageDmaPoints">
+        SELECT
+        p.id,
+        p.leak_point_code as leakPointCode,
+        p.leak_point_name as leakPointName,
+        p.leak_type as leakType,
+        p.gis_pipeline_code as gisPipelineCode,
+        p.dma_info_id as dmaInfoId,
+        p.longitude,
+        p.latitude,
+        p.remarks,
+        COALESCE(record_stats.occurrence_count, 0) as occurrenceCount,
+        COALESCE(record_stats.total_leak_volume, 0) as totalLeakVolume,
+        record_stats.latest_leak_time as latestLeakTime,
+        record_stats.latest_leak_risk as leakRiskLevel
+        FROM leakage_dma_points p
+        LEFT JOIN (
+        SELECT
+        r.dma_point_id,
+        COUNT(*) as occurrence_count,
+        SUM(CAST(r.leak_volume AS DECIMAL(10,2))) as total_leak_volume,
+        MAX(r.leak_time) as latest_leak_time,
+        (SELECT r2.laek_risk
+        FROM leakage_point_record r2
+        WHERE r2.dma_point_id = r.dma_point_id
+        ORDER BY r2.leak_time DESC
+        LIMIT 1) as latest_leak_risk
+        FROM leakage_point_record r
+        GROUP BY r.dma_point_id
+        ) record_stats ON p.id = record_stats.dma_point_id
+        where p.id =#{id}
+    </select>
+    <select id="selectListWithRecordStats"
+            resultType="org.jeecg.modules.leakage.dmapoints.entity.LeakageDmaPoints">
+        SELECT
+        p.id,
+        p.leak_point_code as leakPointCode,
+        p.leak_point_name as leakPointName,
+        p.leak_type as leakType,
+        p.gis_pipeline_code as gisPipelineCode,
+        p.dma_info_id as dmaInfoId,
+        p.longitude,
+        p.latitude,
+        p.remarks,
+        COALESCE(record_stats.occurrence_count, 0) as occurrenceCount,
+        COALESCE(record_stats.total_leak_volume, 0) as totalLeakVolume,
+        record_stats.latest_leak_time as latestLeakTime,
+        record_stats.latest_leak_risk as leakRiskLevel
+        FROM leakage_dma_points p
+        LEFT JOIN (
+        SELECT
+        r.dma_point_id,
+        COUNT(*) as occurrence_count,
+        SUM(CAST(r.leak_volume AS DECIMAL(10,2))) as total_leak_volume,
+        MAX(r.leak_time) as latest_leak_time,
+        (SELECT r2.laek_risk
+        FROM leakage_point_record r2
+        WHERE r2.dma_point_id = r.dma_point_id
+        ORDER BY r2.leak_time DESC
+        LIMIT 1) as latest_leak_risk
+        FROM leakage_point_record r
+        GROUP BY r.dma_point_id
+        ) record_stats ON p.id = record_stats.dma_point_id
+        ${ew.customSqlSegment}
+    </select>
+
+</mapper>

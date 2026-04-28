@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.inspection.mapper.InspectionSchedulingUserMapper">
+
+    <select id="getDataList" resultType="org.jeecg.modules.inspection.entity.InspectionSchedulingUser">
+        select * from inspection_scheduling_user
+        <where>
+            <if test="schedulingId != null  and schedulingId != ''"> and scheduling_id = #{schedulingId}</if>
+        </where>
+    </select>
+
+    <delete id="deleteBySchedulingId" parameterType="String">
+        delete from inspection_scheduling_user where scheduling_id = #{schedulingId}
+    </delete>
+</mapper>

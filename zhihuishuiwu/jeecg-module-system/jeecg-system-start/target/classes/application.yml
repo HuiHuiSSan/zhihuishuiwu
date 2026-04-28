@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: witdom-system
+  profiles:
+    active: 'dev'
+
+    

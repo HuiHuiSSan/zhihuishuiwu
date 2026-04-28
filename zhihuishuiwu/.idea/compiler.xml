@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="htzh-eng-managesystem" />
+        <module name="htzh-dma-leakage" />
+        <module name="htzh-module-inspection" />
+        <module name="htzh-workflow" />
+        <module name="jeecg-boot-module-airag" />
+        <module name="jeecg-system-cloud-api" />
+        <module name="jeecg-boot-base-core" />
+        <module name="jeecg-system-start" />
+        <module name="jeecg-system-local-api" />
+        <module name="htzh-common-jetLinks" />
+        <module name="htzh-module-alarm" />
+        <module name="htzh-module-management" />
+        <module name="jeecg-system-biz" />
+        <module name="htzh-operation-manage" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="jeecg-module-demo" target="17" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="htzh-common-jetLinks" options="-parameters" />
+      <module name="htzh-dma-leakage" options="-parameters" />
+      <module name="htzh-eng-managesystem" options="-parameters" />
+      <module name="htzh-module-alarm" options="-parameters" />
+      <module name="htzh-module-inspection" options="-parameters" />
+      <module name="htzh-module-management" options="-parameters" />
+      <module name="htzh-operation-manage" options="-parameters" />
+      <module name="htzh-workflow" options="-parameters" />
+      <module name="jeecg-boot-base-core" options="-parameters" />
+      <module name="jeecg-boot-module" options="-parameters" />
+      <module name="jeecg-boot-module-airag" options="-parameters" />
+      <module name="jeecg-boot-parent" options="-parameters" />
+      <module name="jeecg-module-demo" options="-parameters" />
+      <module name="jeecg-module-system" options="-parameters" />
+      <module name="jeecg-system-api" options="-parameters" />
+      <module name="jeecg-system-biz" options="-parameters" />
+      <module name="jeecg-system-cloud-api" options="-parameters" />
+      <module name="jeecg-system-local-api" options="-parameters" />
+      <module name="jeecg-system-start" options="-parameters" />
+    </option>
+  </component>
+</project>

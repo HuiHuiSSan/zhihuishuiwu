@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.managesystem.mapper.TFilesMapper">
+    <select id="queryJoin" resultType="org.jeecg.modules.managesystem.entity.TFiles">
+        select tf.*,pm.project_code from t_files tf left join progress_management pm on tf.pid = pm.id
+        <where>
+            <if test="projectCode != null  and projectCode != ''"> and pid = #{projectCode}</if>
+        </where>
+    </select>
+    <select id="getList" resultType="org.jeecg.modules.managesystem.entity.TFiles">
+        select * from t_files
+        <where>
+            <if test="pid != null  and pid != ''"> and pid = #{pid}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+
+    <select id="selectArchiveIdsByFileTypes" resultType="long">
+        SELECT DISTINCT pid
+        FROM t_files
+        WHERE type = #{type}
+        AND del_flag = '0'
+        AND file_extension IN
+        <foreach item="type" collection="fileTypes" open="(" separator="," close=")">
+            #{type}
+        </foreach>
+    </select>
+    <delete id="deleteTFilesByPid">
+        delete from t_files where type=#{type} and pid = #{pid}
+    </delete>
+</mapper>

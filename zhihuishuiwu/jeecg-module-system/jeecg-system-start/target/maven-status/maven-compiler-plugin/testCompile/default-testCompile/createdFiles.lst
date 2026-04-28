@@ -1,0 +1,6 @@
+org\jeecg\modules\message\test\SendMessageTest.class
+org\jeecg\modules\system\test\SampleTest.class
+org\jeecg\TestMain.class
+org\jeecg\modules\system\test\SysTableWhiteCheckTest.class
+org\jeecg\smallTools\TestSqlHandle.class
+org\jeecg\smallTools\TestStr.class

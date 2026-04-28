@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.htzh.module.management.deviceCycle.mapper.ManageDeviceCycleMapper">
+
+
+    <select id="selectDeviceCycleWithDevice"
+            resultType="org.htzh.module.management.deviceCycle.entity.ManageDeviceCycleVO">
+        SELECT dc.*, d.*
+        FROM manage_device_cycle dc
+        LEFT JOIN manage_device d ON dc.made_id = d.id
+        <if test="ew != null">
+            ${ew.customSqlSegment}
+        </if>
+    </select>
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.inspection.mapper.InspectionSchedulingMapper">
+
+    <select id="getDataList" resultType="org.jeecg.modules.inspection.entity.InspectionScheduling">
+        select * from inspection_scheduling
+        <where>
+            <if test="userId != null  and dropId != ''"> and user_id = #{userId}</if>
+            <if test="userName != null  and eqId != ''"> and user_name = #{userName}</if>
+            <if test="dutyTime != null">
+                AND duty_time::date = CAST(#{dutyTime,jdbcType=TIMESTAMP} AS date)
+            </if>
+        </where>
+    </select>
+
+    <select id="getMyDutyList" resultType="org.jeecg.modules.inspection.entity.InspectionScheduling">
+        SELECT
+        s."id",
+        s.duty_time,
+        u.scheduling_id,
+        u.duty_type,
+        u.user_id,
+        u.user_nick_name,
+        u.user_phone,
+        u.dept_id,
+        u.dept_name,
+        u.dept_parent_id
+        FROM
+        inspection_scheduling s
+        LEFT JOIN inspection_scheduling_user u ON s.ID = u.scheduling_id
+        <where>
+            <if test="scheduling.userId != null and scheduling.userId != ''">
+                AND u.user_id = #{scheduling.userId}
+            </if>
+        </where>
+        GROUP BY
+        s."id",
+        s.duty_time,
+        u.scheduling_id,
+        u.duty_type,
+        u.user_id,
+        u.user_nick_name,
+        u.user_phone,
+        u.dept_id,
+        u.dept_name,
+        u.dept_parent_id
+    </select>
+
+</mapper>

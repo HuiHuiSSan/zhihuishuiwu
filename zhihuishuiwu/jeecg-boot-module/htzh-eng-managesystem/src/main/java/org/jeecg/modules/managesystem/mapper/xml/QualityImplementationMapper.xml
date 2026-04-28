@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.managesystem.mapper.QualityImplementationMapper">
+    <select id="queryJoin" resultType="org.jeecg.modules.managesystem.entity.QualityImplementation">
+        SELECT pm.*,epl.planned_project_name,v1.item_text AS dict_quality_type,v2.item_text AS dict_standard_type,qi.rectification_results FROM quality_implementation pm left join eng_project_ledger epl
+        on pm.project_num = epl.planned_project_num
+        left join
+        (select sdi.item_value,sdi.item_text from sys_dict sd left join sys_dict_item sdi on sd.id = sdi.dict_id where sd.dict_name = '质量计划') AS v1
+        on pm.quality_plan = v1.item_value left join
+        (select sdi.item_value,sdi.item_text from sys_dict sd left join sys_dict_item sdi on sd.id = sdi.dict_id where sd.dict_name = '是否达标') AS v2
+        on pm.is_standard = v2.item_value
+        left join quality_improvement qi on pm.id = qi.implementation_id
+        ${ew.customSqlSegment}  <!-- 这会将 QueryWrapper 的条件自动注入 -->
+    </select>
+</mapper>

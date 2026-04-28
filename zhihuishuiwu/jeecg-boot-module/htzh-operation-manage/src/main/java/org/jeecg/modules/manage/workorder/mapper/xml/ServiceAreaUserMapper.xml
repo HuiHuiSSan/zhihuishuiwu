@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.manage.workorder.mapper.ServiceAreaUserMapper">
+
+    <select id="listUserByAreaId" resultType="org.jeecg.modules.manage.workorder.entity.ServiceAreaUserVo">
+        SELECT sau.id, sau.area_id AS areaId, sau.user_id AS userId,
+               u.realname, u.username, u.phone
+        FROM service_area_user sau
+        LEFT JOIN sys_user u ON sau.user_id = u.id
+        WHERE sau.area_id = #{areaId}
+        ORDER BY sau.create_time DESC
+    </select>
+</mapper>

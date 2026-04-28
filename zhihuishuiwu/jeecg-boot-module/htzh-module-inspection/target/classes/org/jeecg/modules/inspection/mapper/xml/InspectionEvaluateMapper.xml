@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.inspection.mapper.InspectionEvaluateMapper">
+
+    <select id="getEvaluateStatByExecutor" resultType="org.jeecg.modules.inspection.entity.InspectionEvaluate">
+        SELECT
+        execute_id,
+        execute_by,
+        MAX(execute_dept_name) AS execute_dept_name,
+        STRING_AGG(DISTINCT task_source, ', ') AS task_source,
+        SUM(CASE WHEN evaluate_type = '0' THEN actual_score ELSE 0 END) AS sys,
+        SUM(CASE WHEN evaluate_type = '1' THEN actual_score ELSE 0 END) AS artificial,
+        SUM(actual_score) AS SUM,
+        TO_CHAR(score_time, 'YYYY-MM') AS MONTH
+        FROM
+        inspection_evaluate
+        <where>
+            <if test="evaluate != null and evaluate.executeBy != null and evaluate.executeBy != ''">
+                AND execute_by LIKE '%' || #{evaluate.executeBy} || '%'
+            </if>
+            <if test="evaluate != null and evaluate.executeDeptName != null and evaluate.executeDeptName != ''">
+                AND execute_dept_name LIKE '%' || #{evaluate.executeDeptName} || '%'
+            </if>
+            <if test="evaluate != null and evaluate.month != null and evaluate.month != ''">
+                AND TO_CHAR(score_time, 'YYYY-MM') = #{evaluate.month}
+            </if>
+        </where>
+        GROUP BY
+        execute_id,
+        execute_by,
+        TO_CHAR(score_time, 'YYYY-MM')
+        ORDER BY
+        TO_CHAR(score_time, 'YYYY-MM') DESC,
+        execute_id
+    </select>
+
+</mapper>
